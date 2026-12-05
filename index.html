@@ -105,6 +105,9 @@
   html{background:#f3f2ef}
   html,body{height:100%}
   .app{height:100vh;height:100dvh}
+  /* post card: image sized by script to fill exactly the space left, so nothing scrolls */
+  .c1d-card{overflow:hidden}
+  .c1d-card .c1d-shot{flex:none;align-self:center;max-width:100%;max-height:none;min-height:0;object-fit:cover}
   .topic.active { color: var(--accent); opacity: 1; }
   /* "+" next to Finds, and the add-a-find sheet (styled like the original C1) */
   .c1d-foot{position:relative;display:flex;justify-content:center;align-items:center;min-height:44px;margin-top:4px}

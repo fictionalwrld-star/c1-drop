@@ -675,12 +675,34 @@
     scrim.addEventListener("click", (e) => { if (e.target === scrim) closeDetail(); });
     document.getElementById("app").append(scrim);
     detailEl = scrim;
+    // size the image so the whole card (image + text + Open link) fits on one screen, with no empty bands around the picture
+    const fitShot = () => {
+      const img = card.querySelector(".c1d-shot");
+      if (!img || !detailEl) return;
+      const ratio = (pin.height || img.naturalHeight || 800) / (pin.width || img.naturalWidth || 600);
+      img.style.height = "0px"; img.style.width = "0px";
+      const cs = getComputedStyle(card), ss = getComputedStyle(scrim);
+      const maxCard = scrim.clientHeight - parseFloat(ss.paddingTop) - parseFloat(ss.paddingBottom);
+      const innerW = card.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const avail = Math.max(90, maxCard - card.scrollHeight - 2);
+      let h = Math.min(avail, innerW * ratio), w = h / ratio;
+      if (w > innerW) { w = innerW; h = w * ratio; }
+      img.style.width = Math.floor(w) + "px"; img.style.height = Math.floor(h) + "px";
+    };
+    fitShot();
+    const shotEl = card.querySelector(".c1d-shot");
+    if (shotEl && !shotEl.complete) shotEl.addEventListener("load", fitShot, { once: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitShot);
+    const onResize = () => fitShot();
+    window.addEventListener("resize", onResize);
+    scrim._off = () => window.removeEventListener("resize", onResize);
     requestAnimationFrame(() => scrim.classList.add("in"));
     x.focus({ preventScroll: true });
   }
   function closeDetail(instant) {
     if (!detailEl) return;
     const el = detailEl; detailEl = null;
+    el._off && el._off();
     if (instant) { el.remove(); return; }
     el.classList.remove("in");
     setTimeout(() => el.remove(), 220);
